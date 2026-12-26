@@ -1,0 +1,71 @@
+
+package com.training.student.model;
+
+public class Student {
+
+    private int id;
+    private String fullName;
+    private String email;
+    private String course;
+    private int age;
+
+    // Constructor
+    public Student(int id, String fullName, String email,
+                   String course, int age) {
+        this.id = id;
+        this.fullName = fullName;
+        this.email = email;
+        this.course = course;
+        this.age = age;
+    }
+
+    // Getters
+    public int getId() {
+        return id;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getCourse() {
+        return course;
+    }
+
+    public int getAge() {
+        return age;
+    }
+
+    // Setters
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public void setCourse(String course) {
+        this.course = course;
+    }
+
+    public void setAge(int age) {
+        this.age = age;
+    }
+
+    // Display student details
+    @Override
+    public String toString() {
+        return "Student{" +
+                "id=" + id +
+                ", fullName='" + fullName + '\'' +
+                ", email='" + email + '\'' +
+                ", course='" + course + '\'' +
+                ", age=" + age +
+                '}';
+    }
+}
