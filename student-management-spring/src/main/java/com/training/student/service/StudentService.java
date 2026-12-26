@@ -3,12 +3,10 @@ package com.training.student.service;
 
 import java.util.List;
 
-import org.springframework.stereotype.Service;
 
 import com.training.student.model.Student;
 import com.training.student.repository.StudentRepository;
 
-@Service
 public class StudentService {
 
     private final StudentRepository studentRepository;
