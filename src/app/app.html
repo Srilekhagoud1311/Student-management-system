@@ -1,0 +1,19 @@
+
+<main>
+
+  <app-dashboard
+    [totalStudents]="students.length">
+  </app-dashboard>
+
+  <app-student-form
+    [studentToEdit]="editingStudent"
+    (studentSaved)="onStudentSaved()">
+  </app-student-form>
+
+  <app-student-list
+    [students]="students"
+    (editStudent)="onEditStudent($event)"
+    (deleteStudent)="onDeleteStudent($event)">
+  </app-student-list>
+
+</main>
