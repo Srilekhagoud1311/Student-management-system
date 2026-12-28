@@ -44,7 +44,7 @@ export class StudentFormComponent implements OnChanges {
     }
 
     const student: Student = {
-      id: this.studentToEdit?.id ?? 0,
+      id: this.studentToEdit?.id ?? null as any,
       fullName: this.fullName.trim(),
       email: this.email.trim(),
       course: this.course.trim(),
@@ -52,13 +52,34 @@ export class StudentFormComponent implements OnChanges {
     };
 
     if (this.studentToEdit) {
-      this.studentService.updateStudent(student);
-      alert('Student updated successfully!');
-    } else {
-      this.studentService.addStudent(student);
-      alert('Student added successfully!');
-    }
 
+      this.studentService.updateStudent(student).subscribe({
+        next: () => {
+          alert('Student updated successfully!');
+          this.finishSave(form);
+        },
+        error: (error) => {
+          console.error('Update failed:', error);
+          alert('Failed to update student.');
+        }
+      });
+
+    } else {
+
+      this.studentService.addStudent(student).subscribe({
+        next: () => {
+          alert('Student added successfully!');
+          this.finishSave(form);
+        },
+        error: (error) => {
+          console.error('Add failed:', error);
+          alert('Failed to add student.');
+        }
+      });
+    }
+  }
+
+  finishSave(form: NgForm): void {
     this.clearForm();
     form.resetForm();
     this.studentSaved.emit();

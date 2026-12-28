@@ -1,5 +1,5 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 
 import { Student } from './models/student';
 import { StudentService } from './services/student.service';
@@ -25,31 +25,58 @@ export class App implements OnInit {
 
   editingStudent: Student | null = null;
 
-  constructor(private studentService: StudentService) {}
+  constructor(
+    private studentService: StudentService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.loadStudents();
   }
 
+  // Load all students from backend
   loadStudents(): void {
-    this.students = this.studentService.getAllStudents();
+    this.studentService.getAllStudents().subscribe({
+      next: (data) => {
+        this.students = data;
+        this.cdr.detectChanges();
+
+        console.log('Students loaded:', this.students);
+      },
+      error: (error) => {
+        console.error('Error loading students:', error);
+        alert('Unable to load students. Please check the backend.');
+      }
+    });
   }
 
+  // After adding or updating a student
   onStudentSaved(): void {
     this.editingStudent = null;
     this.loadStudents();
   }
 
+  // Edit student
   onEditStudent(student: Student): void {
     this.editingStudent = { ...student };
   }
 
+  // Delete student
   onDeleteStudent(id: number): void {
-    this.studentService.deleteStudent(id);
-    this.loadStudents();
+    this.studentService.deleteStudent(id).subscribe({
+      next: () => {
+        this.loadStudents();
 
-    if (this.editingStudent?.id === id) {
-      this.editingStudent = null;
-    }
+        if (this.editingStudent?.id === id) {
+          this.editingStudent = null;
+        }
+
+        alert('Student deleted successfully!');
+      },
+      error: (error) => {
+        console.error('Delete failed:', error);
+        alert('Unable to delete student.');
+      }
+    });
   }
 }

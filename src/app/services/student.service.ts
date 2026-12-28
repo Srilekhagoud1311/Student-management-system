@@ -1,5 +1,7 @@
 
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
 import { Student } from '../models/student';
 
 @Injectable({
@@ -7,46 +9,43 @@ import { Student } from '../models/student';
 })
 export class StudentService {
 
-  private students: Student[] = [];
+  private apiUrl = 'http://localhost:8080/api/students';
 
-  private nextId = 1;
+  constructor(private http: HttpClient) {}
 
-  getAllStudents(): Student[] {
-    return [...this.students];
+  // Get all students
+  getAllStudents(): Observable<Student[]> {
+    return this.http.get<Student[]>(this.apiUrl);
   }
 
-  addStudent(student: Student): void {
-    const newStudent = {
-      ...student,
-      id: this.nextId++
-    };
-
-    this.students.push(newStudent);
+  // Add student
+  addStudent(student: Student): Observable<Student> {
+    return this.http.post<Student>(this.apiUrl, student);
   }
 
-  updateStudent(updatedStudent: Student): void {
-    const index = this.students.findIndex(
-      student => student.id === updatedStudent.id
-    );
-
-    if (index !== -1) {
-      this.students[index] = updatedStudent;
-    }
-  }
-
-  deleteStudent(id: number): void {
-    this.students = this.students.filter(
-      student => student.id !== id
+  // Update student
+  updateStudent(updatedStudent: Student): Observable<Student> {
+    return this.http.put<Student>(
+      `${this.apiUrl}/${updatedStudent.id}`,
+      updatedStudent
     );
   }
 
-  searchStudents(searchText: string): Student[] {
+  // Delete student
+  deleteStudent(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  // Search students
+  searchStudents(searchText: string): Observable<Student[]> {
     const search = searchText.toLowerCase();
 
-    return this.students.filter(student =>
-      student.fullName.toLowerCase().includes(search) ||
-      student.email.toLowerCase().includes(search) ||
-      student.course.toLowerCase().includes(search)
+    return this.getAllStudents().pipe(
+      map(students => students.filter(student =>
+        student.fullName.toLowerCase().includes(search) ||
+        student.email.toLowerCase().includes(search) ||
+        student.course.toLowerCase().includes(search)
+      ))
     );
   }
 }
